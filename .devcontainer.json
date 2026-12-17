@@ -1,5 +1,5 @@
 {
-    "name": "custom-components/healthchecksio",
+    "name": "jstride/ha-healthchecks-monitor",
     "image": "mcr.microsoft.com/devcontainers/python:3.13",
     "postCreateCommand": "scripts/setup",
     "forwardPorts": [

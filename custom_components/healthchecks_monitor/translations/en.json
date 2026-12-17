@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a Healthchecks project",
+        "description": "Use a read-only project key. Only enter a ping URL to monitor Home Assistant itself. Use HTTPS to protect credentials in transit.",
+        "data": {
+          "name": "Project name",
+          "api_key": "Project API key",
+          "site_root": "Healthchecks site URL",
+          "ping_url": "Optional Home Assistant heartbeat URL"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This project key is already configured."
+    },
+    "error": {
+      "invalid_input": "Enter a project name, key and valid URLs without credentials, queries or fragments.",
+      "cannot_connect": "Could not read the v3 checks endpoint. Check the site URL and server availability.",
+      "invalid_auth": "The project rejected this API key."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "check_status": {
+        "state": {
+          "up": "Healthy",
+          "grace": "Late",
+          "down": "Down",
+          "paused": "Paused",
+          "new": "New"
+        }
+      }
+    }
+  }
+}
