@@ -12,6 +12,10 @@ A custom Home Assistant integration for [Healthchecks Management API v3](https:/
 
 ## What appears in Home Assistant
 
+The default project shows short names such as **Calendar / Work**. A custom project title stays in the friendly name to distinguish checks across projects. Existing entity IDs and user overrides are preserved.
+
+For traffic light dashboards, colour the status sensor icon green for `up`, amber for `grace`, red for `down` and grey otherwise. The binary problem sensor combines late and down into a single alert.
+
 | Status sensor state | Display | Problem binary sensor |
 | --- | --- | --- |
 | `up` | Healthy | off |

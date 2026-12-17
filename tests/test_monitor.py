@@ -28,6 +28,23 @@ class MonitorTests(IsolatedAsyncioTestCase):
         )
         self.uid = next(iter(self.coordinator.data))
 
+    async def test_default_project_names(self):
+        original = Status(self.coordinator, self.uid)
+        self.assertTrue(original.has_entity_name)
+        self.coordinator.config_entry.title = SCHEMA({"api_key": "example"})["name"]
+        status = Status(self.coordinator, self.uid)
+        self.assertEqual(original.unique_id, status.unique_id)
+        self.assertEqual(
+            original.device_info["identifiers"], status.device_info["identifiers"]
+        )
+        for entity, name in (
+            (status, "Work"),
+            (Problem(self.coordinator, self.uid), "Work problem"),
+            (Summary(self.coordinator, "summary"), "Checks needing attention"),
+        ):
+            self.assertFalse(entity.has_entity_name)
+            self.assertEqual(entity.name, name)
+
     async def test_states(self):
         status = Status(self.coordinator, self.uid)
         problem = Problem(self.coordinator, self.uid)

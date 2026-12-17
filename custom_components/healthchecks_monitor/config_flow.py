@@ -13,7 +13,7 @@ from homeassistant.helpers.selector import (
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from yarl import URL
 
-from .const import DOMAIN, SITE
+from .const import DEFAULT_NAME, DOMAIN, SITE
 from .coordinator import InvalidKeyError, fetch_checks
 
 SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
@@ -21,7 +21,7 @@ SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 SCHEMA = vol.Schema(
     {
-        vol.Required("name", default="Healthchecks.io Monitor"): str,
+        vol.Required("name", default=DEFAULT_NAME): str,
         vol.Required("api_key"): SECRET,
         vol.Required("site_root", default=SITE): str,
         vol.Optional("ping_url"): SECRET,

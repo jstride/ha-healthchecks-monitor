@@ -4,7 +4,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import DEFAULT_NAME, DOMAIN
 
 
 def discover(entry, add_entities, entity_type):
@@ -28,11 +28,11 @@ def discover(entry, add_entities, entity_type):
 class ProjectEntity(CoordinatorEntity):
     """Group sensors by project."""
 
-    _attr_has_entity_name = True
-
     def __init__(self, coordinator, uid):
         super().__init__(coordinator)
         entry = coordinator.config_entry
+        # Only prepend a project name when it distinguishes the project.
+        self._attr_has_entity_name = entry.title != DEFAULT_NAME
         self._attr_unique_id = f"{entry.entry_id}_{uid}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
