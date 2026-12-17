@@ -1,78 +1,35 @@
-# healthchecksio
+# Healthchecks.io Monitor
 
-[![GitHub Release][releases-shield]][releases]
-[![GitHub Activity][commits-shield]][commits]
-[![License][license-shield]](LICENSE.md)
-
-[![hacs][hacsbadge]](hacs)
-![Project Maintenance][maintenance-shield]
-[![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
-
-[![Discord][discord-shield]][discord]
-[![Community Forum][forum-shield]][forum]
-
-_Integration to integrate with [healthchecks.io][healthchecksio]._
-
-![example][exampleimg]
+A custom Home Assistant integration for [Healthchecks Management API v3](https://healthchecks.io/docs/api/). One request per project per minute. Late checks appear as warnings even before their grace period expires.
 
 ## Installation
 
-Search for and install `healthchecksio` from [HACS](https://hacs.xyz/)
+1. In HACS, open the menu, choose **Custom repositories**, and add `https://github.com/jstride/ha-healthchecks-monitor` as **Integration**. Download it and restart Home Assistant. For a manual install, copy `custom_components/healthchecks_monitor` to the same location under your Home Assistant configuration directory and restart.
+2. In **Settings → Devices & services → Add integration**, search for **Healthchecks.io Monitor**.
+3. Give the project a distinct name and enter its read-only project API key from Healthchecks project settings. Full-access keys also work. Use the default site URL for the hosted service or your own v3 site root, including any path prefix. Use HTTPS. Plain HTTP exposes credentials in transit.
+4. Optionally paste the full ping URL of a dedicated Home Assistant check. This reports success on setup and every five minutes independently of monitoring. Leave it blank for monitoring only. Allow for polling jitter when setting the check's grace period.
+5. Repeat for additional projects. Use one key per project. Different keys for the same project will create independent entries.
 
-## Configuration
+## What appears in Home Assistant
 
-This integration can **only** be configured via the UI.
+| Status sensor state | Display | Problem binary sensor |
+| --- | --- | --- |
+| `up` | Healthy | off |
+| `grace` | Late | on |
+| `down` | Down | on |
+| `paused` | Paused | unknown |
+| `new` | New | unknown |
 
-### Check ID
+Use the status sensor for transitions such as `grace` to `down`, since the problem sensor stays on throughout. Unknown API states produce unknown readings. A failed refresh or a removed check makes the affected sensors unavailable. New checks appear automatically. Removed entities are retained for history and can be removed manually after confirming the check was retired.
 
-This is the ID of the check that the integration should update. It looks something like `aa247c51-8da8-4800-86a3-48763142e902`.
+**Checks needing attention** counts late and down checks. Its attributes include the total and counts by status. Check attributes include last and next ping, grace in seconds, tags, schedule and running state when supplied. Last ping is the latest reported ping and can include a failure. A short transition between polls may be missed.
 
-### What the integration does
+## Switching from the original integration
 
-- Pings the specified Healthchecks.io check every 5 minutes to monitor the state of Home Assistant.
-- Pulls your other Healthchecks.io checks as entities, so you can monitor their statuses directly in Home Assistant.
+This is a separate domain (`healthchecks_monitor`). Existing dashboards and automations keep using the original entities until you change their references. Add the new integration without a heartbeat first, compare readings, then move automations over. The new problem sensor is **on when something is wrong**, the opposite of the old connectivity sensor. Avoid sending two heartbeats to the same check. No keys or settings are imported automatically.
 
-### API Key
+## Development
 
-The API key to your account. You can find it under the "Settings" tab in your project.
+Use Python 3.13 and install `requirements.txt` in a virtual environment. Run `python -m unittest discover -s tests -v`, `ruff check .` and `ruff format --check .`. Tests use simulated API responses and do not contact your project.
 
-> [!NOTE]
-> A **Full Access** API key is required for this integration to function correctly. This is because the integration both pings checks (which requires write access) and reads the status of all your checks to create entities in Home Assistant (which requires read access). Only the Full Access key provides both permissions needed for these operations.
-
-
-## For self-hosted instances
-
-### Site Root
-
-This is the root URL of your Healthchecks.io instance.
-
-### Ping Endpoint
-
-This is the path of the endpoint used for pings.
-
-## Contributions are welcome!
-
-If you want to contribute to this please read the [Contribution guidelines](CONTRIBUTING.md)
-
-## Analytics
-
-If you are using this integration, please consider enabling [Home Assistant usage analytics](https://www.home-assistant.io/integrations/analytics/#usage-analytics).
-
-***
-
-[healthchecksio]: https://healthchecks.io
-[buymecoffee]: https://www.buymeacoffee.com/ludeeus
-[buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg?style=for-the-badge
-[commits-shield]: https://img.shields.io/github/commit-activity/y/custom-components/healthchecksio.svg?style=for-the-badge
-[commits]: https://github.com/custom-components/healthchecksio/commits/master
-[hacs]: https://github.com/custom-components/hacs
-[hacsbadge]: https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge
-[discord]: https://discord.gg/Qa5fW2R
-[discord-shield]: https://img.shields.io/discord/330944238910963714.svg?style=for-the-badge
-[exampleimg]: example.png
-[forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge
-[forum]: https://community.home-assistant.io/
-[license-shield]: https://img.shields.io/github/license/custom-components/healthchecksio.svg?style=for-the-badge
-[maintenance-shield]: https://img.shields.io/badge/maintainer-Joakim%20Sørensen%20%40ludeeus-blue.svg?style=for-the-badge
-[releases-shield]: https://img.shields.io/github/release/custom-components/healthchecksio.svg?style=for-the-badge
-[releases]: https://github.com/custom-components/healthchecksio/releases
+Forked from [custom-components/healthchecksio](https://github.com/custom-components/healthchecksio). See [MIT licence](LICENSE).
